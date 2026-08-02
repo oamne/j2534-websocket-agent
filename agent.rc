@@ -1,0 +1,95 @@
+/*
+ * agent.rc — Windows resource definition file for agent_j2534.exe
+ *
+ * Contains:
+ *   - RT_ICON (IDI_APPICON) : Embedded multi-resolution application icon
+ *   - VS_VERSION_INFO       : Executable metadata displayed in Windows File Details & Task Manager
+ *
+ * IMPORTANT: This file is a template.
+ * The placeholders "__VERSION_TUPLE__" and "__VERSION_STR__" are replaced
+ * dynamically by build.sh prior to windres compilation.
+ *
+ * Raw Windows numeric constants (eliminates external MinGW header dependencies):
+ *   FILEOS      0x40004 = VOS_NT_WINDOWS32
+ *   FILETYPE    0x1     = VFT_APP
+ *   FILESUBTYPE 0x0     = VFT2_UNKNOWN
+ */
+
+/* ── Application Icon ────────────────────────────────────────────────────── */
+IDI_APPICON ICON "logo.ico"
+
+/* ── Version Resource Block (VS_VERSION_INFO) ────────────────────────────── */
+1 VERSIONINFO
+    FILEVERSION     __VERSION_TUPLE__
+    PRODUCTVERSION  __VERSION_TUPLE__
+    FILEFLAGSMASK   0x3F
+    FILEFLAGS       0x0
+    FILEOS          0x40004
+    FILETYPE        0x1
+    FILESUBTYPE     0x0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        /* Language Block: English (US) + Unicode (UTF-16 LE) */
+        BLOCK "040904B0"
+        BEGIN
+            /*
+             * CompanyName: Publisher identity.
+             * Used by Windows, antivirus engines, and EDRs for reputation tracking.
+             */
+            VALUE "CompanyName",      "saabiste.net"
+
+            /*
+             * FileDescription: Displayed in Windows Task Manager
+             * and File Properties ("Details" tab).
+             */
+            VALUE "FileDescription",  "Saabiste J2534 Network Agent"
+
+            /*
+             * FileVersion: Version string in "Details" tab.
+             * Format: MAJOR.MINOR.PATCH.BUILD
+             */
+            VALUE "FileVersion",      "__VERSION_STR__"
+
+            /*
+             * InternalName: Internal module name (without extension).
+             * Checked by forensics tools and AV solutions for integrity.
+             */
+            VALUE "InternalName",     "agent_j2534"
+
+            /*
+             * LegalCopyright: Copyright notice — reinforces legitimacy
+             * for security scanners and EDR software.
+             */
+            VALUE "LegalCopyright",   "\xa9 2026 saabiste.net"
+
+            /*
+             * OriginalFilename: Expected binary filename.
+             * Protection against unintended renaming.
+             */
+            VALUE "OriginalFilename", "agent_j2534.exe"
+
+            /*
+             * ProductName: Parent product name.
+             * Displayed in file properties and AV reports.
+             */
+            VALUE "ProductName",      "Saabiste Diagnostic Tool"
+
+            /*
+             * ProductVersion: Overall product version string.
+             */
+            VALUE "ProductVersion",   "__VERSION_STR__"
+
+            /*
+             * Comments: Additional descriptive metadata.
+             */
+            VALUE "Comments",         "Remote J2534 PassThru agent for Saabiste diagnostic platform. See https://saabiste.net"
+        END
+    END
+
+    BLOCK "VarFileInfo"
+    BEGIN
+        /* Language translation: English (US) + Unicode (UTF-16 LE) */
+        VALUE "Translation", 0x0409, 0x04B0
+    END
+END
