@@ -1,0 +1,8 @@
+dist/
+*.exe
+*.o
+*.res
+agent_compiled.rc
+*.log
+.DS_Store
+Thumbs.db
