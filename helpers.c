@@ -105,20 +105,89 @@ void base64_encode(const uint8_t *in, size_t in_len, char *out) {
     out[j] = '\0';
 }
 
-void escape_json_string(const char *in, char *out) {
-    while (*in) {
-        if (*in == '\\') {
-            *out++ = '\\';
-            *out++ = '\\';
-        } else if (*in == '"') {
-            *out++ = '\\';
-            *out++ = '"';
-        } else {
-            *out++ = *in;
-        }
-        in++;
+void escape_json_string(const char *in, char *out, size_t out_size) {
+    if (!out || out_size == 0) {
+        return;
     }
-    *out = '\0';
+    if (!in) {
+        out[0] = '\0';
+        return;
+    }
+    size_t pos = 0;
+    while (*in && pos < out_size - 1) {
+        unsigned char c = (unsigned char)*in;
+        if (c == '\\' || c == '"') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = (char)c;
+            in++;
+        } else if (c == '\b') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = 'b';
+            in++;
+        } else if (c == '\f') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = 'f';
+            in++;
+        } else if (c == '\n') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = 'n';
+            in++;
+        } else if (c == '\r') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = 'r';
+            in++;
+        } else if (c == '\t') {
+            if (pos + 2 >= out_size) break;
+            out[pos++] = '\\';
+            out[pos++] = 't';
+            in++;
+        } else if (c < 0x20) {
+            if (pos + 6 >= out_size) break;
+            int n = snprintf(out + pos, out_size - pos, "\\u%04x", (unsigned int)c);
+            if (n < 0 || (size_t)n >= out_size - pos) break;
+            pos += (size_t)n;
+            in++;
+        } else if (c < 0x80) {
+            out[pos++] = (char)c;
+            in++;
+        } else {
+            // Strict UTF-8 validation so invalid ACP bytes never trigger RFC 6455 close 1007
+            size_t seqLen = 0;
+            unsigned char b1 = (unsigned char)in[1];
+            if (c >= 0xC2 && c <= 0xDF && (b1 & 0xC0) == 0x80) {
+                seqLen = 2;
+            } else if (c >= 0xE0 && c <= 0xEF && b1 != 0) {
+                unsigned char b2 = (unsigned char)in[2];
+                int valid3 = ((b1 & 0xC0) == 0x80) && ((b2 & 0xC0) == 0x80) &&
+                             !(c == 0xE0 && b1 < 0xA0) &&
+                             !(c == 0xED && b1 >= 0xA0);
+                if (valid3) seqLen = 3;
+            } else if (c >= 0xF0 && c <= 0xF4 && b1 != 0 && in[2] != 0) {
+                unsigned char b2 = (unsigned char)in[2];
+                unsigned char b3 = (unsigned char)in[3];
+                int valid4 = ((b1 & 0xC0) == 0x80) && ((b2 & 0xC0) == 0x80) && ((b3 & 0xC0) == 0x80) &&
+                             !(c == 0xF0 && b1 < 0x90) &&
+                             !(c == 0xF4 && b1 >= 0x90);
+                if (valid4) seqLen = 4;
+            }
+            if (seqLen > 0) {
+                if (pos + seqLen >= out_size) break;
+                for (size_t k = 0; k < seqLen; k++) {
+                    out[pos++] = in[k];
+                }
+                in += seqLen;
+            } else {
+                out[pos++] = '?';
+                in++;
+            }
+        }
+    }
+    out[pos] = '\0';
 }
 
 int hex_to_bytes(const char *hex, unsigned char *bytes, int max_len) {

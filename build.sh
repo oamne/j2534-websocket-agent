@@ -14,7 +14,7 @@
 set -e
 
 # ── 1. Extract version from common.h ─────────────────────────
-# Expected format in common.h: #define AGENT_VERSION "0.002-antigravity"
+# Expected format in common.h: #define AGENT_VERSION "1.x.y"
 RAW_VERSION=$(grep '#define AGENT_VERSION' common.h | awk -F '"' '{print $2}')
 
 if [ -z "$RAW_VERSION" ]; then
@@ -63,16 +63,17 @@ echo ""
 # ── 5. Compile C sources + resources → EXE ───────────────────
 echo "[2/2] Compiling C source files..."
 i686-w64-mingw32-gcc \
+    -O2 -s \
     -o dist/agent_j2534_v${FILE_VERSION}.exe \
     main.c vci.c websocket.c helpers.c \
-    commands/dtc.c commands/scan.c commands/query.c \
+    commands/dtc.c commands/scan.c commands/query.c commands/raw_can.c commands/kwp.c \
     agent.res \
     -lws2_32 -lwinmm
 
 echo ""
 echo "✓ Build successful: dist/agent_j2534_v${FILE_VERSION}.exe"
 
-# If executing inside local Saabiste workspace, sync copy for native application
+# If executing inside local Saabiste workspace, sync local native binary copy (never into public/)
 if [ -f "../agent_j2534.exe" ]; then
     cp dist/agent_j2534_v${FILE_VERSION}.exe ../agent_j2534.exe
     echo "✓ App binary updated: ../agent_j2534.exe"
